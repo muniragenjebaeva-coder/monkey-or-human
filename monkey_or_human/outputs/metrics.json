@@ -1,0 +1,54 @@
+{
+  "accuracy": 0.9,
+  "precision": 0.875,
+  "recall": 0.9333333333333333,
+  "f1": 0.9032258064516129,
+  "test_loss": 0.3841022551059723,
+  "confusion_matrix": [
+    [
+      13,
+      2
+    ],
+    [
+      1,
+      14
+    ]
+  ],
+  "class_names": [
+    "human",
+    "monkey"
+  ],
+  "train_images": 140,
+  "validation_images": 30,
+  "test_images": 30,
+  "epochs": 15,
+  "training_seconds": 18.69,
+  "device": "cpu",
+  "classification_report": {
+    "human": {
+      "precision": 0.9285714285714286,
+      "recall": 0.8666666666666667,
+      "f1-score": 0.896551724137931,
+      "support": 15.0
+    },
+    "monkey": {
+      "precision": 0.875,
+      "recall": 0.9333333333333333,
+      "f1-score": 0.9032258064516129,
+      "support": 15.0
+    },
+    "accuracy": 0.9,
+    "macro avg": {
+      "precision": 0.9017857142857143,
+      "recall": 0.9,
+      "f1-score": 0.899888765294772,
+      "support": 30.0
+    },
+    "weighted avg": {
+      "precision": 0.9017857142857143,
+      "recall": 0.9,
+      "f1-score": 0.899888765294772,
+      "support": 30.0
+    }
+  }
+}
