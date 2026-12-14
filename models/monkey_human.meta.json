@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "class_names": [
+    "human",
+    "monkey"
+  ],
+  "image_size": 96,
+  "normalize": {
+    "mean": [
+      0.5,
+      0.5,
+      0.5
+    ],
+    "std": [
+      0.5,
+      0.5,
+      0.5
+    ]
+  },
+  "feature_maps": 8,
+  "source": "models/monkey_human.pth",
+  "opset": 17
+}

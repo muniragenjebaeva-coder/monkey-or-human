@@ -1,8 +1,10 @@
 # ODAMMISAN YO MAYMUN?
 
-A playful binary image-classification project for a Neural Networks / Image Recognition class. The app classifies an uploaded photo as **human** or **monkey** using a CNN built with PyTorch.
+A playful binary image-classification project for a Neural Networks / Image Recognition class. The app classifies an uploaded photo as **human** or **monkey** using a CNN trained with PyTorch and served with ONNX Runtime.
 
 > Educational demo only. This is not a real identification system. The dataset is 200 images and the model is small, so results on new photos are not reliable.
+
+Live demo: add your Render URL here after the deploy steps below.
 
 ## Features
 
@@ -10,13 +12,14 @@ A playful binary image-classification project for a Neural Networks / Image Reco
 - Human / monkey probabilities and predicted class.
 - Pixel Analysis: 32×32 grayscale pixel view.
 - CNN feature-map previews.
-- Grad-CAM heatmap to inspect image regions that influenced the prediction.
 - Training and validation accuracy/loss charts.
 - Test accuracy, precision, recall, F1 and confusion matrix.
 
 ## Stack
 
-Python 3.11/3.12 · PyTorch + torchvision (CPU) · FastAPI + Uvicorn · HTML, CSS, vanilla JavaScript.
+Python 3.11/3.12 · PyTorch + torchvision for training · ONNX Runtime for the web server · FastAPI + Uvicorn · HTML, CSS, vanilla JavaScript.
+
+The web server never loads PyTorch. `models/monkey_human.onnx` (336 KB) holds the trained network, and the server runs it with ONNX Runtime and NumPy. This keeps the process small enough for a free host: measured peak memory is about 157 MiB with 512 MB available.
 
 ## Dataset
 
@@ -27,42 +30,30 @@ The supplied dataset is included in `data/raw/`:
 
 `backend/prepare_dataset.py` uses seed 42 and creates a class-balanced 70/15/15 split: 140 train, 30 validation and 30 test images. It deletes the old split first, so it is safe to run again.
 
-## Setup (Windows PowerShell)
+## Run the web app (no training needed)
 
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-python backend/prepare_dataset.py
-python -m backend.train
-uvicorn backend.app:app --host 0.0.0.0 --port 8000
-```
-
-## Setup (macOS / Linux)
+The trained model is in the repository, so you only need the small runtime:
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate          # Windows: .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-pip install -r requirements.txt
-python backend/prepare_dataset.py
-python -m backend.train
+pip install -r requirements-web.txt
 uvicorn backend.app:app --host 0.0.0.0 --port 8000
 ```
 
 Open http://127.0.0.1:8000
 
-Smaller CPU-only install (about 200 MB instead of 2 GB, no CUDA packages):
+## Train again (optional)
 
 ```bash
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements-web.txt scikit-learn matplotlib
+pip install -r requirements.txt
+python backend/prepare_dataset.py
+python -m backend.train
+python -m backend.export_onnx
 ```
 
-The repository already contains a trained checkpoint (`models/monkey_human.pth`), so you can skip training and only run the web server. Train again only when you change the dataset or the model.
-
-Training runs for 15 epochs and saves the **best validation-loss** checkpoint to `models/monkey_human.pth`. Test metrics and charts are written to `outputs/`.
+Training runs for 15 epochs and saves the best validation-loss checkpoint to `models/monkey_human.pth`. `backend/export_onnx.py` converts that checkpoint to `models/monkey_human.onnx` and `models/monkey_human.meta.json`, then checks the ONNX predictions against PyTorch and `outputs/metrics.json`. Run it again after every new training run.
 
 ## API
 
@@ -70,13 +61,13 @@ Training runs for 15 epochs and saves the **best validation-loss** checkpoint to
 | --- | --- | --- |
 | GET | `/health` | Deployment health check: `{"status":"ok","model_ready":true}` |
 | GET | `/api/status` | Model state and test metrics |
-| POST | `/api/predict` | Multipart image upload, returns prediction, probabilities, pixels, Grad-CAM |
+| POST | `/api/predict` | Multipart image upload, returns prediction, probabilities, pixels, feature maps |
 
 Limits: JPG, PNG or WEBP, at most 8 MB, at most 6000 px per side, at most 16 megapixels. Errors return JSON with a `detail` message and a correct status code (400, 413, 429, 500, 503).
 
-## Training run included in this archive
+## Training run included in this repository
 
-The included checkpoint was trained for 15 epochs on the fixed 30-image test split, on CPU:
+The included model was trained for 15 epochs on the fixed 30-image test split, on CPU:
 
 - Accuracy: 0.933
 - Precision: 0.882
@@ -85,11 +76,38 @@ The included checkpoint was trained for 15 epochs on the fixed 30-image test spl
 - Best epoch: 14 (chosen by validation loss)
 - Confusion matrix: human 13/2, monkey 0/15
 
-These values are re-checked against the included checkpoint and the current test split. They are the results of this run, not a guarantee of performance on new photos. The test set is small, so a few images can change the scores noticeably. Full values are in `outputs/metrics.json`.
+The ONNX model gives the same predictions as the checkpoint: the largest logit difference is 0.0000002, and the ONNX test accuracy is also 28/30 with the same confusion matrix. These are the results of this run, not a guarantee of performance on new photos. The test set is small, so a few images can change the scores noticeably. Full values are in `outputs/metrics.json`.
+
+## Deploy to Render (free, 512 MB RAM)
+
+Render's free plan gives 512 MB RAM, 0.1 CPU, 750 hours a month and no credit card. The measured peak memory of this app is about 157 MiB, so it fits.
+
+Files in this repository already contain the needed settings, so do this:
+
+1. Push the repository to GitHub.
+2. Go to https://dashboard.render.com/register and sign up with your GitHub account (no card).
+3. In the dashboard, click **New** and then **Web Service**.
+4. Connect GitHub if Render asks, then select the `monkey-or-human` repository and click **Connect**.
+5. Set these fields:
+   - **Name**: `monkey-or-human` (this becomes part of your public link).
+   - **Language**: `Python 3`.
+   - **Branch**: `main`.
+   - **Build Command**: `pip install -r requirements-web.txt`
+   - **Start Command**: `uvicorn backend.app:app --host 0.0.0.0 --port $PORT`
+   - **Instance Type**: `Free`.
+6. Open **Advanced**, click **Add Environment Variable**, and set `PYTHON_VERSION` to `3.12.3`. Render's default Python 3.14 has no ONNX Runtime wheel yet, so the build fails without this.
+7. Click **Create Web Service**. The first build takes about 3 minutes.
+8. When the status shows **Live**, open the link Render shows, for example `https://monkey-or-human.onrender.com`. That link is for other students: upload an image and the game works in the browser.
+
+If you prefer a one-click setup, Render reads `render.yaml` instead: click **New**, then **Blueprint**, choose the repository, and click **Apply**.
+
+Good to know about the free plan:
+
+- The service sleeps after 15 minutes without visitors. The next visitor waits about one minute while it wakes.
+- 750 free hours a month are enough for one service that runs all month.
+- The camera needs HTTPS. The Render link uses HTTPS, so the camera button works there.
 
 ## Publishing to GitHub
-
-The project is in the `monkey-or-human` repository. To update it after a change:
 
 ```bash
 git add .
@@ -97,13 +115,9 @@ git commit -m "Describe your change"
 git push origin main
 ```
 
-A public repository link shows the source code only. GitHub Pages cannot run this project, because the FastAPI server and PyTorch need a Python process. Other students cannot play the game from the repository link; they must download the code and run the setup commands on their own computer.
+Render redeploys automatically after each push to `main`.
 
-## Free hosting reality check
-
-Measured on this project (CPU): the web server needs about 640 MiB of RAM with torchvision, and PyTorch alone needs about 531 MiB before the first prediction. The free web service on Render (verified 14 December 2026: 512 MB RAM, 0.1 CPU, 750 hours a month, no credit card, sleeps after 15 idle minutes) cannot hold that, so it will run out of memory. Hugging Face Spaces can no longer create free Docker or Gradio Spaces without PRO. A free virtual machine with more RAM normally needs a credit card.
-
-So this project runs free on your own computer with the commands above. A public always-on free demo needs a host with at least 1 GB of RAM; if you need one, the smallest change is to export the checkpoint to ONNX and serve it with `onnxruntime` instead of PyTorch (about 150 MiB), but that is a new code path and is not included here.
+A public repository link shows the source code only. GitHub Pages cannot run this project, because the FastAPI server needs a Python process.
 
 ## Notes
 

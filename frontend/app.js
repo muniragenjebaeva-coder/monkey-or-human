@@ -225,7 +225,6 @@ analyzeButton.onclick = async () => {
     renderProbabilities(data.probabilities);
 
     if (Array.isArray(data.pixels)) drawMatrix($('pixels'), data.pixels);
-    if (Array.isArray(data.gradcam)) drawMatrix($('gradcam'), data.gradcam, 'heat');
 
     const features = $('features');
     features.textContent = '';
