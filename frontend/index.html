@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ODAMMISAN YO MAYMUN?</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/style.css">
+<title>ODAMMISAN YO MAYMUN?</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2307110d'/%3E%3Ctext x='16' y='24' font-size='20' text-anchor='middle' fill='%23c4d69b' font-family='monospace'%3EO%3C/text%3E%3C/svg%3E"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <div class="forest"></div><div class="grain"></div>
@@ -18,8 +18,8 @@
 <section id="test" class="test-section">
 <div class="section-head"><div><p class="eyebrow">// 01 — CLASSIFICATION</p><h2>Suratingni yukla</h2></div><p class="muted">JPG / PNG / WEBP · MAX 8 MB</p></div>
 <div class="workspace">
-<div class="upload-panel" id="dropzone"><input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden><div class="upload-inner"><div class="upload-icon">＋</div><h3>Faylni shu yerga tashla</h3><p>yoki kompyuterdan tanla</p><button id="choose" class="outline">FAYL TANLASH</button><div class="or">YOKI</div><button id="cameraBtn" class="outline">KAMERANI OCHISH</button></div><video id="video" autoplay playsinline hidden></video><canvas id="canvas" hidden></canvas><button id="capture" class="outline" hidden>RASMGA OLISH</button></div>
-<div class="preview-panel"><div class="preview-label">INPUT IMAGE</div><img id="preview" alt="Yuklangan rasm" hidden><div id="empty" class="empty-preview">NO<br>IMAGE</div><button id="analyze" class="cta full" disabled>AI ORQALI TEKSHIRISH <span>→</span></button><p id="status" class="status">Model holati tekshirilmoqda...</p></div>
+<div class="upload-panel" id="dropzone"><input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden><div class="upload-inner"><div class="upload-icon">＋</div><h3>Faylni shu yerga tashla</h3><p>yoki kompyuterdan tanla</p><button id="choose" class="outline">FAYL TANLASH</button><div class="or">YOKI</div><button id="cameraBtn" class="outline">KAMERANI OCHISH</button><p class="camera-note">Kamera HTTPS yoki localhost’da ishlaydi.</p></div><video id="video" autoplay playsinline hidden></video><canvas id="canvas" hidden></canvas><button id="capture" class="outline" hidden>RASMGA OLISH</button></div>
+<div class="preview-panel"><div class="preview-label">INPUT IMAGE</div><img id="preview" alt="Yuklangan rasm" hidden><div id="empty" class="empty-preview">NO<br>IMAGE</div><button id="analyze" class="cta full" disabled>AI ORQALI TEKSHIRISH <span>→</span></button><p id="status" class="status" role="status" aria-live="polite">Model holati tekshirilmoqda...</p></div>
 </div>
 <div id="results" class="results" hidden><div class="result-title"><p class="eyebrow">// NATIJA</p><h2 id="prediction">...</h2><p id="confidence" class="muted"></p></div><div class="probabilities" id="probabilities"></div><div class="visual-grid"><article><h3>PIXEL ANALYSIS</h3><canvas id="pixels"></canvas></article><article><h3>GRAD-CAM</h3><canvas id="gradcam"></canvas></article><article class="wide"><h3>CNN FEATURE MAPS</h3><div id="features" class="features"></div></article></div></div>
 </section>
